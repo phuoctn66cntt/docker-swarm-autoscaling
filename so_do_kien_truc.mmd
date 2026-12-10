@@ -1,0 +1,32 @@
+
+flowchart TB
+    USER["Người dùng<br/>Trình duyệt Web"]
+
+    subgraph SWARM["Docker Swarm"]
+        direction TB
+
+        subgraph WEB["Web Service: ngocphuoc_store_web"]
+            W1["Web Replica 1<br/>Flask + Gunicorn"]
+            W2["Web Replica 2<br/>Flask + Gunicorn"]
+        end
+
+        subgraph DB["Database Service"]
+            MYSQL["MySQL 8.4<br/>ngocphuoc_mysql"]
+            VOL[("Docker Volume<br/>ngocphuoc_mysql_data")]
+        end
+
+        SECRET["Docker Secrets<br/>MySQL Password<br/>Flask Secret Key"]
+        NET["Overlay Network<br/>ngocphuoc_net"]
+    end
+
+    USER -->|"HTTP :8081"| WEB
+    W1 -->|"SQL :3306"| MYSQL
+    W2 -->|"SQL :3306"| MYSQL
+    MYSQL --> VOL
+
+    SECRET -.-> WEB
+    SECRET -.-> MYSQL
+
+    W1 --- NET
+    W2 --- NET
+    MYSQL --- NET
